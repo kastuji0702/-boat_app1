@@ -1,19 +1,24 @@
 import requests
 import json
+import os  # ★これを追加
+
+# ★追加：この main.py があるディレクトリ（backend）の絶対パスを取得
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # 1. パラメータを設定
-hd = "20260501"  # 年月日
-jcd = "03"       # 若松
-rno = "1"        # レース番号
+hd = "20260501"  
+jcd = "03"       
+rno = "1"        
 
-# --- ステップA: HTMLを取得して保存（昨日の作業） ---
+# --- ステップA: HTMLを取得して保存 ---
 url = f"https://www.boatrace.jp/owpc/pc/race/racelist?rno={rno}&jcd={jcd}&hd={hd}"
 print(f"アクセス中...: {url}")
 
 try:
     response = requests.get(url)
     if response.status_code == 200:
-        html_filename = f"race_{jcd}_{rno}.html"
+        # ★変更：ファイル名に BASE_DIR をくっつけて場所を固定する
+        html_filename = os.path.join(BASE_DIR, f"race_{jcd}_{rno}.html")
         with open(html_filename, "w", encoding="utf-8") as f:
             f.write(response.text)
         print(f"成功！ '{html_filename}' を保存しました。")
@@ -23,8 +28,7 @@ except Exception as e:
     print(f"エラーが発生しました: {e}")
 
 
-# --- ステップB: 解析結果をJSONで出力（今日の作業） ---
-# 今はまだダミーデータですが、将来的にここに解析ロジックを入れます
+# --- ステップB: 解析結果をJSONで出力 ---
 race_info = {
     "race_date": "2026-05-14",
     "venue": "若松",
@@ -41,7 +45,8 @@ race_info = {
     "roi_goal_progress": 15.5
 }
 
-json_filename = "race_data.json"
+# ★変更：JSONのファイル名にも BASE_DIR をくっつける
+json_filename = os.path.join(BASE_DIR, "race_data.json")
 with open(json_filename, "w", encoding="utf-8") as f:
     json.dump(race_info, f, ensure_ascii=False, indent=4)
 
